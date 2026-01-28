@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' blob: data: https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://www.googletagmanager.com https://*.google.com https://*.googlesyndication.com https://*.google-analytics.com https://*.googletagservices.com https://*.adtrafficquality.google https://*.doubleclick.net https://static.cloudflareinsights.com https://pagead2.googlesyndication.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com; img-src 'self' data: blob: https://*.r2.dev https://via.placeholder.com https://www.google-analytics.com https://*.google.com https://*.googlesyndication.com https://*.doubleclick.net https://*.adtrafficquality.google; connect-src 'self' blob: data: https://*.r2.dev https://cdn.jsdelivr.net https://www.googletagmanager.com https://www.google-analytics.com https://*.google.com https://*.googlesyndication.com https://*.doubleclick.net https://*.adtrafficquality.google https://static.cloudflareinsights.com https://pagead2.googlesyndication.com https://googleads.g.doubleclick.net https://sonicflow-music.sonicflow2025.workers.dev; frame-src 'self' https://*.google.com https://*.doubleclick.net https://*.googlesyndication.com https://*.adtrafficquality.google; media-src 'self' blob: https://*.r2.dev;">
+    <link rel="icon" type="image/png" href="assets/Screenshot_20251223-132959_Firefox.jpg">
+    <title>Admin Dashboard | SonicFlowMusic</title>
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="bootstrap-5.3.8-dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="index.css" />
+    <!-- Supabase Removed -->
+    <!-- Scripts loaded at end of body -->
+</head>
+
+<body>
+
+    <header class="glass-header">
+        <div class="logo">
+            <i class="fa-solid fa-wave-square"></i> SonicFlowMusic <span
+                style="font-size: 0.8rem; opacity: 0.7; margin-left: 5px;">ADMIN</span>
+        </div>
+        <nav id="main-nav">
+            <a href="index.html">Discover</a>
+            <a href="trending.html">Trending</a>
+            <a href="#" class="active">Dashboard</a>
+        </nav>
+        <div class="header-actions">
+            <button class="btn-primary btn-exit" onclick="window.location.href='index.html'">Exit Admin</button>
+            <button id="mobile-menu-toggle" class="mobile-menu-icon" aria-label="Toggle Menu">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+        </div>
+    </header>
+
+    <main class="container">
+
+        <div class="admin-grid">
+            <!-- Form Section -->
+            <section class="glass-panel admin-panel">
+                <h2 style="font-size: 2rem; margin-bottom: 1.5rem;"><i class="fa-solid fa-cloud-arrow-up"></i> Upload
+                    Track</h2>
+                <form id="songForm">
+                    <input type="hidden" id="songId" />
+
+                    <div class="form-group">
+                        <label>Release Type</label>
+                        <div class="release-type-container">
+                            <label class="radio-chip">
+                                <input type="radio" name="releaseType" value="single" checked>
+                                <span class="chip-label"><i class="fa-solid fa-music"></i> Single</span>
+                            </label>
+                            <label class="radio-chip">
+                                <input type="radio" name="releaseType" value="album">
+                                <span class="chip-label"><i class="fa-solid fa-compact-disc"></i> Album</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div id="album-name-group" class="form-group hidden">
+                        <label for="albumName">Album Name</label>
+                        <input type="text" id="albumName" placeholder="Album Name" class="glass-input" />
+                    </div>
+
+                    <div id="release-date-group" class="form-group hidden">
+                        <label for="releaseDate">Release Date</label>
+                        <input type="date" id="releaseDate" class="glass-input" />
+                    </div>
+
+                    <div id="title-group" class="form-group">
+                        <label for="title">Title</label>
+                        <input type="text" id="title" required placeholder="Song Title" class="glass-input" />
+                    </div>
+
+                    <div class="form-group">
+                        <label for="artist">Artist</label>
+                        <input type="text" id="artist" required placeholder="Artist Name" class="glass-input" />
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="cover">Cover Image</label>
+                            <div class="file-upload-wrapper">
+                                <input type="file" id="cover" accept="image/*" required class="glass-input" />
+                                <i class="fa-solid fa-image"></i>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="audio" id="audio-label">Audio File</label>
+                            <div class="file-upload-wrapper">
+                                <input type="file" id="audio" accept="audio/*" required class="glass-input" />
+                                <i class="fa-solid fa-music"></i>
+                            </div>
+                            <small id="audio-help" class="form-help hidden">Select all songs in the album</small>
+                        </div>
+                    </div>
+
+                    <div class="form-row" id="duration-row">
+                        <div class="form-group" style="flex: 1;">
+                            <label for="duration">Duration</label>
+                            <input type="text" id="duration" placeholder="e.g. 3:45" required class="glass-input" />
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="category">Category</label>
+                        <select id="category" required class="glass-input">
+                            <option value="discover">Discover</option>
+                            <option value="for-you">For You (Fan Favourites)</option>
+                            <option value="gospel">Gospel</option>
+                            <option value="hiphop">Hip-Hop</option>
+                            <option value="rnb">R&B</option>
+                            <option value="afrobeats">Afrobeats</option>
+                            <option value="albums">Albums</option>
+                        </select>
+                    </div>
+
+                    <div id="upload-status" style="margin: 1rem 0; padding: 10px; border-radius: 8px; display: none;">
+                    </div>
+
+                    <button type="submit" id="submitBtn" class="btn-primary w-100" style="margin-top: 1rem;">Save Song
+                        (Upload)</button>
+                    <button type="button" id="cancelEdit" class="btn-secondary w-100"
+                        style="display:none; margin-top: 0.5rem;">Cancel</button>
+                </form>
+            </section>
+
+            <!-- List Section -->
+            <section class="glass-panel admin-panel">
+                <h2 style="font-size: 2rem; margin-bottom: 1.5rem;"><i class="fa-solid fa-list"></i> Library</h2>
+
+                <!-- Admin Search -->
+                <div class="mb-4 position-relative">
+                    <i class="fa-solid fa-magnifying-glass"
+                        style="position: absolute; left: 15px; top: 50%; transform: translateY(-50%); color: rgba(255,255,255,0.5);"></i>
+                    <input type="text" id="admin-search-input" placeholder="Search by title or artist..."
+                        class="glass-input" style="padding-left: 40px;">
+                </div>
+
+                <div class="table-container">
+                    <table class="glass-table">
+                        <thead>
+                            <tr>
+                                <th>Cover</th>
+                                <th>Details</th>
+                                <th>Category</th>
+                                <th>Plays</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="songsTableBody">
+                            <!-- JS Populated -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <h2 style="font-size: 2rem; margin-top: 3rem; margin-bottom: 1.5rem;"><i
+                        class="fa-solid fa-compact-disc"></i> Albums</h2>
+                <div class="table-container">
+                    <table class="glass-table">
+                        <thead>
+                            <tr>
+                                <th>Cover</th>
+                                <th>Album Details</th>
+                                <th>Release Date</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="albumsTableBody">
+                            <!-- JS Populated -->
+                            <tr>
+                                <td colspan="4" style="text-align:center; padding: 2rem;">Loading albums...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Carousel Management Section -->
+                <div class="d-flex justify-content-between align-items-center mb-4" style="margin-top: 3rem;">
+                    <h2 style="font-size: 2rem; margin: 0;"><i class="fa-solid fa-images"></i> Carousel Manager</h2>
+                    <button id="saveCarouselBtn" class="btn-primary">
+                        <i class="fa-solid fa-save"></i> Save Changes
+                    </button>
+                </div>
+
+                <div class="carousel-grid">
+                    <!-- Slide 1 -->
+                    <div class="glass-panel p-3 carousel-slot" data-slot="0">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <h4 style="margin:0;">Slide 1</h4>
+                        </div>
+                        <div class="image-preview-wrapper mb-3"
+                            style="width: 100%; height: 180px; background: rgba(0,0,0,0.3); border-radius: 8px; overflow: hidden; position: relative; border: 1px dashed rgba(255,255,255,0.2);">
+                            <img src="" alt="Preview" class="slot-img hidden"
+                                style="width: 100%; height: 100%; object-fit: cover;">
+                            <div class="placeholder-text"
+                                style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); color: rgba(255,255,255,0.5); pointer-events: none;">
+                                No Image
+                            </div>
+                            <label class="upload-overlay"
+                                style="position: absolute; inset: 0; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; opacity: 0; transition: opacity 0.3s; cursor: pointer;">
+                                <i class="fa-solid fa-pen" style="font-size: 1.5rem;"></i>
+                                <input type="file" class="slot-file-input" accept="image/*" style="display: none;">
+                            </label>
+                        </div>
+                        <div class="form-group">
+                            <label>Title</label>
+                            <input type="text" class="glass-input slot-title" placeholder="e.g. Neon Horizon">
+                        </div>
+                        <div class="form-group">
+                            <label>Caption</label>
+                            <input type="text" class="glass-input slot-caption" placeholder="e.g. Cyber Dreams">
+                        </div>
+                        <input type="hidden" class="slot-id"> <!-- Tracks DB ID -->
+                    </div>
+
+                    <!-- Slide 2 -->
+                    <div class="glass-panel p-3 carousel-slot" data-slot="1">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <h4 style="margin:0;">Slide 2</h4>
+                        </div>
+                        <div class="image-preview-wrapper mb-3"
+                            style="width: 100%; height: 180px; background: rgba(0,0,0,0.3); border-radius: 8px; overflow: hidden; position: relative; border: 1px dashed rgba(255,255,255,0.2);">
+                            <img src="" alt="Preview" class="slot-img hidden"
+                                style="width: 100%; height: 100%; object-fit: cover;">
+                            <div class="placeholder-text"
+                                style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); color: rgba(255,255,255,0.5); pointer-events: none;">
+                                No Image
+                            </div>
+                            <label class="upload-overlay"
+                                style="position: absolute; inset: 0; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; opacity: 0; transition: opacity 0.3s; cursor: pointer;">
+                                <i class="fa-solid fa-pen" style="font-size: 1.5rem;"></i>
+                                <input type="file" class="slot-file-input" accept="image/*" style="display: none;">
+                            </label>
+                        </div>
+                        <div class="form-group">
+                            <label>Title</label>
+                            <input type="text" class="glass-input slot-title" placeholder="e.g. Vaporwave Anthems">
+                        </div>
+                        <div class="form-group">
+                            <label>Caption</label>
+                            <input type="text" class="glass-input slot-caption" placeholder="e.g. Synth City">
+                        </div>
+                        <input type="hidden" class="slot-id">
+                    </div>
+
+                    <!-- Slide 3 -->
+                    <div class="glass-panel p-3 carousel-slot" data-slot="2">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <h4 style="margin:0;">Slide 3</h4>
+                        </div>
+                        <div class="image-preview-wrapper mb-3"
+                            style="width: 100%; height: 180px; background: rgba(0,0,0,0.3); border-radius: 8px; overflow: hidden; position: relative; border: 1px dashed rgba(255,255,255,0.2);">
+                            <img src="" alt="Preview" class="slot-img hidden"
+                                style="width: 100%; height: 100%; object-fit: cover;">
+                            <div class="placeholder-text"
+                                style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); color: rgba(255,255,255,0.5); pointer-events: none;">
+                                No Image
+                            </div>
+                            <label class="upload-overlay"
+                                style="position: absolute; inset: 0; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; opacity: 0; transition: opacity 0.3s; cursor: pointer;">
+                                <i class="fa-solid fa-pen" style="font-size: 1.5rem;"></i>
+                                <input type="file" class="slot-file-input" accept="image/*" style="display: none;">
+                            </label>
+                        </div>
+                        <div class="form-group">
+                            <label>Title</label>
+                            <input type="text" class="glass-input slot-title" placeholder="e.g. Cosmic Drifter">
+                        </div>
+                        <div class="form-group">
+                            <label>Caption</label>
+                            <input type="text" class="glass-input slot-caption" placeholder="e.g. Space Voyager">
+                        </div>
+                        <input type="hidden" class="slot-id">
+                    </div>
+                </div>
+
+                <style>
+                    .image-preview-wrapper:hover .upload-overlay {
+                        opacity: 1;
+                    }
+
+                    .slot-img.hidden {
+                        display: none;
+                    }
+                </style>
+            </section>
+        </div>
+    </main>
+
+    <script src="admin.js?v=3"></script>
+
+
+</body>
+
+</html>

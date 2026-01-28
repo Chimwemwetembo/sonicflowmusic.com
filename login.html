@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' blob: data: https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://www.googletagmanager.com https://*.google.com https://*.googlesyndication.com https://*.google-analytics.com https://*.googletagservices.com https://*.adtrafficquality.google https://*.doubleclick.net https://static.cloudflareinsights.com https://pagead2.googlesyndication.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com; img-src 'self' data: blob: https://*.r2.dev https://via.placeholder.com https://www.google-analytics.com https://*.google.com https://*.googlesyndication.com https://*.doubleclick.net https://*.adtrafficquality.google; connect-src 'self' blob: data: https://*.r2.dev https://cdn.jsdelivr.net https://www.googletagmanager.com https://www.google-analytics.com https://*.google.com https://*.googlesyndication.com https://*.doubleclick.net https://*.adtrafficquality.google https://static.cloudflareinsights.com https://pagead2.googlesyndication.com https://googleads.g.doubleclick.net https://sonicflow-music.sonicflow2025.workers.dev; frame-src 'self' https://*.google.com https://*.doubleclick.net https://*.googlesyndication.com https://*.adtrafficquality.google; media-src 'self' blob: https://*.r2.dev;">
+    <link rel="icon" type="image/png" href="assets/Screenshot_20251223-132959_Firefox.jpg">
+    <title>Login | SonicFlowMusic Admin</title>
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="bootstrap-5.3.8-dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="index.css" />
+    <style>
+        body {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: radial-gradient(circle at top right, #1a0b2e, #09090b);
+            padding: 20px;
+        }
+
+        .login-container {
+            width: 100%;
+            max-width: 400px;
+            padding: 20px;
+        }
+
+        .login-card {
+            padding: 2.5rem;
+            animation: fadeInScale 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        @keyframes fadeInScale {
+            from {
+                opacity: 0;
+                transform: scale(0.95) translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+
+        .login-logo {
+            text-align: center;
+            font-size: 2rem;
+            font-weight: 700;
+            color: white;
+            margin-bottom: 2rem;
+        }
+
+        .login-logo i {
+            color: #bd93f9;
+            margin-right: 10px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="login-container">
+        <div class="glass-panel login-card">
+            <div class="login-logo">
+                <i class="fa-solid fa-wave-square"></i> SonicFlowMusic
+            </div>
+            <h2 style="text-align: center; margin-bottom: 2rem; font-weight: 600;">Admin Access</h2>
+            <!-- API URL Hidden/Hardcoded -->
+            <form id="loginForm">
+                <div class="form-group">
+                    <label for="password">Admin Password</label>
+                    <input type="password" id="password" class="glass-input" placeholder="Enter admin password"
+                        required>
+                </div>
+                <button type="submit" class="btn-primary w-100" style="margin-top: 1.5rem;">
+                    Enter Dashboard <i class="fa-solid fa-arrow-right" style="margin-left: 8px;"></i>
+                </button>
+            </form>
+            <div id="login-status"
+                style="margin-top: 1rem; color: #ff6b6b; font-size: 0.9rem; text-align: center; display: none;"></div>
+
+            <div style="text-align: center; margin-top: 1.5rem;">
+                <a href="index.html"
+                    style="color: var(--text-muted); text-decoration: none; font-size: 0.9rem; transition: color 0.3s;">
+                    <i class="fa-solid fa-chevron-left"></i> Back to Music
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Supabase Removed -->
+
+    <script>
+        // PRODUCTION URL
+        const CONSTANT_API_BASE = 'https://sonicflow-music.sonicflow2025.workers.dev';
+        const statusDiv = document.getElementById('login-status');
+
+        function showStatus(msg, isError = true) {
+            statusDiv.style.display = 'block';
+            statusDiv.style.color = isError ? '#ff6b6b' : '#51cf66';
+            statusDiv.innerHTML = msg;
+        }
+
+        document.getElementById('loginForm').addEventListener('submit', async function (e) {
+            e.preventDefault();
+            const password = document.getElementById('password').value.trim();
+            const submitBtn = this.querySelector('button[type="submit"]');
+
+            statusDiv.style.display = 'none';
+
+            try {
+                // 0. Environment Check
+                if (window.location.protocol === 'file:') {
+                    showStatus("⚠️ ERROR: You are opening this file directly! Run a server or deploy it.", true);
+                    throw new Error('Please run a server to use the Worker API.');
+                }
+
+                submitBtn.disabled = true;
+                submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Verifying...';
+
+                // Hardcoded URL
+                let baseUrl = CONSTANT_API_BASE;
+                const currentApiBase = baseUrl + '/api';
+
+                // 2. Auth Check (POST password as JSON, get Token)
+                showStatus('Verifying password...', false);
+
+                const response = await fetch(`${currentApiBase}/admin/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ password: password })
+                });
+
+                if (response.status === 401) {
+                    throw new Error('Incorrect Password.');
+                }
+
+                if (!response.ok) {
+                    const text = await response.text();
+                    throw new Error(`Server Error (${response.status}): ${text}`);
+                }
+
+                const data = await response.json();
+                if (!data.success || !data.token) {
+                    throw new Error('Invalid response from server (No token)');
+                }
+
+                // Success
+                showStatus('Success! Redirecting...', false);
+
+                // STORE JWT TOKEN
+                localStorage.setItem('admin_token', data.token); // Store the JWT, not the password
+                localStorage.removeItem('admin_key'); // Clean up old key if exists
+
+                localStorage.setItem('api_base_url', baseUrl);
+                setTimeout(() => window.location.href = 'admin.html', 500);
+
+            } catch (err) {
+                console.error('Login error:', err);
+                const msg = err.message || err.toString();
+                showStatus(`❌ ${msg}`, true);
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = 'Enter Dashboard <i class="fa-solid fa-arrow-right" style="margin-left: 8px;"></i>';
+            }
+        });
+
+        // Load saved URL not needed (hardcoded)
+    </script>
+</body>
+
+</html>

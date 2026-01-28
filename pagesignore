@@ -1,0 +1,12 @@
+node_modules
+.wrangler
+.git
+.vscode
+.agent
+stress-test.js
+package-lock.json
+package.json
+wrangler.toml
+worker-api.js
+jsconfig.json
+schema.sql
